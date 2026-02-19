@@ -1,6 +1,6 @@
-# 🧊 Voxel Engine Library (C)
+# Voxel Engine Library (C)
 
-A high-performance, modular C library designed for generating, processing, and simulating physics within a 3D voxel environment. The project features a custom **bit-packed RLE compression algorithm**, a **solid-body gravity engine**, and a **Python-based 3D visualizer**.
+A C library designed for generating, processing, and simulating physics (gravity) within a Minecraft-like 3D voxel environment. The project features a custom **bit-packed RLE compression algorithm**, a **solid-body gravity engine**, a **3D visualizer for chunks** and a **set of functions for generating and processing chunks**.
 
 ---
 
@@ -14,28 +14,27 @@ The sphere identifies as a solid body and falls until it hits the stone platform
 
 
 ---
-## 🚀 Key Features
+## Key Features
 
-* **Custom Bit-Packed RLE:** Optimized compression that uses bitmasking to minimize storage for 3D grids.
-* **Solid-Body Physics:** A gravity engine that identifies connected voxel components and simulates their fall until collision.
-* **Geometric Generation:** Native support for rendering spheres, cuboids, and point-based blocks.
-* **3D Visualization:** Seamless integration with a Matplotlib-based viewer to inspect chunks in real-time.
-* **Memory Efficient:** Triple-pointer 3D array management with strict memory safety (Valgrind-verified).
+* **Custom Bit-Packed RLE:** Compression that uses bitmasking in order to minimize storage for 3D grids.
+* **Solid-Body Physics:** A gravity engine that identifies bodies and simulates their fall until collision.
+* **Geometric Generation:** Support for rendering spheres, cuboids, and blocks with specific coordinates.
+* **3D Visualization:**  3D viewer script provided in order to inspect chunks in real-time.
 
 ---
 
-## 💎 Bit-Packed Compression Logic (RLE)
+## Bit-Packed Compression Logic (RLE)
 
-The engine implements a hybrid 1-byte/2-byte Run-Length Encoding (RLE) scheme to maximize efficiency in environments with large empty spaces or solid clusters.
+The engine implements a hybrid 1-byte/2-byte Run-Length Encoding (RLE) in order to maximize efficiency in environments with large empty spaces or solid clusters.
 
 
 
 ### Encoding Format:
 * **Block ID (2 bits):** Supports 4 block types (Air, Grass, Wood, Stone).
-* **Flag (1 bit):** `0` for Short Run (1 byte), `1` for Long Run (2 bytes).
+* **Flag (1 bit):** `0` for short run (1 byte), `1` for long run (2 bytes).
 * **Length (5 or 13 bits):**
     * **Short Run:** Stores lengths up to 31 blocks in the remaining 5 bits of the first byte.
-    * **Long Run:** Combines 5 bits from the first byte and 8 bits from the second byte to store lengths up to 4095 blocks.
+    * **Long Run:** Uses 13 bits: combines 5 bits from the first byte and 8 bits from the second byte to store lengths up to 4095 blocks.
 
 ---
 
@@ -45,21 +44,21 @@ The engine implements a hybrid 1-byte/2-byte Run-Length Encoding (RLE) scheme to
 | Function | Description |
 | :--- | :--- |
 | `chunk_place_block` | Places a single block at specific $(x, y, z)$ coordinates. |
-| `chunk_fill_cuboid` | Fills a rectangular volume defined by two corner points. |
-| `chunk_fill_sphere` | Generates a 3D sphere with a specified radius and center. |
+| `chunk_fill_cuboid` | Places a filled rectangle defined by two corner points. |
+| `chunk_fill_sphere` | Places a filled sphere with a specified radius and center. |
 
 ### 🧪 Processing (`libchunk/chunk_process.c`)
 | Function | Description |
 | :--- | :--- |
-| `chunk_shell` | Creates an outer layer (shell) around a specific block type (e.g., adding grass over dirt). |
-| `chunk_fill` | A 3D flood-fill algorithm for replacing connected components. |
-| `chunk_fill_xz` | A specialized flood-fill restricted to a 2D horizontal plane. |
+| `chunk_shell` | Creates an outer layer (shell) around a specific block type (for example, adding grass over dirt). |
+| `chunk_fill` | A 3D flood-fill algorithm for replacing connected components with a specific block. |
+| `chunk_fill_xz` | A specialized flood-fill which is restricted to a 2D horizontal plane. |
 
 ### 🌎 Physics & Transform (`libchunk/chunk_transform.c`)
 | Function | Description |
 | :--- | :--- |
-| `chunk_rotate_y` | Rotates the entire 3D chunk $90^\circ$ around the Y-axis. |
-| `chunk_apply_gravity` | Identifies disconnected bodies and simulates their fall until they hit a solid surface. It also trims empty vertical space. |
+| `chunk_rotate_y` | Rotates the chunk $90^\circ$ around the Y-axis. |
+| `chunk_apply_gravity` | Identifies bodies and simulates their fall until they hit a solid surface. It also trims empty vertical space. |
 
 ### 📦 Serialization (`libchunk/chunk_compress.c`)
 | Function | Description |
@@ -83,7 +82,7 @@ The included `main.c` serves as a playground which demonstrates the physics engi
 ```
 This will generate two key files in the directory:
 * `demo_input.in`: The initial scene with the suspended sphere
-* `demo_output.out`: The final result where the sphere has fallend on the stone platform
+* `demo_output.out`: The final result where the sphere has fallen on the stone platform
 ### 3. 3D Visualization
 To view the results in a 3D environment, use the provided helper script.
 ```bash
